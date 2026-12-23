@@ -1,8 +1,7 @@
 import { WORLD } from "./config.js";
+import { Environment } from "./environment.js";
 
 const COLORS = {
-  skyTop: "#182b3a",
-  skyBottom: "#b86f57",
   ink: "#17212b",
   train: "#314654",
   trainLight: "#526a76",
@@ -17,6 +16,7 @@ export class Renderer {
     this.ctx = context;
     this.width = WORLD.width;
     this.height = WORLD.height;
+    this.environment = new Environment();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
     this.resize();
@@ -34,44 +34,13 @@ export class Renderer {
   draw(game) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, WORLD.width, WORLD.height);
-    this.drawSky(game);
+    this.environment.drawBackdrop(ctx, game);
     this.drawTrain(game);
+    this.environment.drawTrack(ctx, game);
     this.drawHazards(game);
     this.drawPlayer(game);
     this.drawHud(game);
     if (game.state !== "playing") this.drawOverlay(game);
-  }
-
-  drawSky(game) {
-    const ctx = this.ctx;
-    const gradient = ctx.createLinearGradient(0, 0, 0, WORLD.height);
-    gradient.addColorStop(0, COLORS.skyTop);
-    gradient.addColorStop(0.7, game.levelIndex === 1 ? "#985b57" : "#b86f57");
-    gradient.addColorStop(1, "#e29c68");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, WORLD.width, WORLD.height);
-
-    ctx.fillStyle = "rgba(255, 210, 145, .72)";
-    ctx.beginPath();
-    ctx.arc(760, 150, 43, 0, Math.PI * 2);
-    ctx.fill();
-
-    const drift = (game.cameraX * 0.18) % 310;
-    for (let i = 0; i < 6; i += 1) {
-      const x = i * 190 - drift;
-      const h = 70 + ((i * 43) % 110);
-      ctx.fillStyle = i % 2 ? "rgba(29, 48, 62, .43)" : "rgba(36, 54, 65, .56)";
-      ctx.fillRect(x, WORLD.groundY - h, 88, h);
-      ctx.fillStyle = "rgba(236, 178, 126, .18)";
-      for (let wy = WORLD.groundY - h + 14; wy < WORLD.groundY - 8; wy += 24) {
-        ctx.fillRect(x + 13, wy, 6, 8);
-        ctx.fillRect(x + 39, wy, 6, 8);
-        ctx.fillRect(x + 65, wy, 6, 8);
-      }
-    }
-
-    ctx.fillStyle = "rgba(22, 34, 43, .14)";
-    ctx.fillRect(0, WORLD.groundY - 16, WORLD.width, 16);
   }
 
   drawTrain(game) {
@@ -81,15 +50,6 @@ export class Renderer {
     const offset = game.cameraX % segment;
     const firstX = -offset;
     const y = WORLD.groundY;
-
-    ctx.fillStyle = "#18232b";
-    ctx.fillRect(0, y + 100, WORLD.width, 44);
-    ctx.fillStyle = "#758087";
-    ctx.fillRect(0, y + 119, WORLD.width, 3);
-    ctx.fillStyle = "#414b50";
-    for (let x = -((game.cameraX * 1.2) % 66); x < WORLD.width; x += 66) {
-      ctx.fillRect(x, y + 114, 7, 17);
-    }
 
     for (let x = firstX - segment; x < WORLD.width + segment; x += segment) {
       ctx.fillStyle = COLORS.train;

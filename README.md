@@ -22,8 +22,9 @@ Level one introduces crates, barrels, and train-car gaps. Level two is faster an
 - `js/game.js` owns the animation loop, input, player/enemy updates, collision checks, level progression, and game-state transitions.
 - `js/config.js` contains tuning values and the two level definitions, including speed, distance, and hazard placement.
 - `js/entities.js` defines the player, obstacles, and scrolling train cars, keeping simulation data separate from drawing.
+- `js/environment.js` paints the layered scrolling sky, hills, town, greenery, signals, and foreground railway track.
 - `js/collision.js` contains the small set of hitbox and landing checks used by gameplay.
-- `js/renderer.js` draws the world and state-specific interface on the canvas; it does not mutate game state.
+- `js/renderer.js` composes the environment, train, hazards, player, and state-specific interface on the canvas; it does not mutate game state.
 - `index.html` and `styles.css` provide the responsive canvas shell and loading entry point.
 
 The loop uses `requestAnimationFrame`, clamps unusually long frame times, and advances simulation in small fixed steps. Input updates the model; collision and state logic resolve the model; rendering then paints a snapshot. Level data is declarative, so difficulty and obstacle layouts can be adjusted without changing the engine.

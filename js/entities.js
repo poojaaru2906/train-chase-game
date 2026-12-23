@@ -85,6 +85,6 @@ export class Train {
   constructor() {
     this.carWidth = 210;
     this.gapWidth = 28;
-    this.carHeight = 126;
+    this.carHeight = 104;
   }
 }
