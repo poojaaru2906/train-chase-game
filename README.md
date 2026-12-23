@@ -6,10 +6,13 @@ A lightweight, two-level side-scrolling runner built with HTML, CSS, JavaScript 
 
 Open `index.html` in a modern browser. Because the game uses JavaScript modules, serve the folder from a local static web server if your browser blocks modules loaded from `file://`.
 
-- **Space**, **Up**, or click/tap: jump (press again in midair for a double jump)
+- **Left/Right** or **A/D**: move backward/forward across the train
+- **Space**, **Up**, **W**, or click/tap: jump (press again in midair for a double jump)
 - **P** or **Escape**: pause or resume
 - **Enter**: start, continue to level two, or retry after a run ends
 - **R**: restart the current run
+
+The runner has smoothed, screen-bounded horizontal movement and idle, running, jumping, falling, and landing poses. A gap removes ground support, so gravity carries the runner through the train opening; jumping remains limited to one initial jump and one midair double jump.
 
 ## Game concept
 
@@ -22,6 +25,7 @@ Level one introduces crates, barrels, and train-car gaps. Level two is faster an
 - `js/game.js` owns the animation loop, input, player/enemy updates, collision checks, level progression, and game-state transitions.
 - `js/config.js` contains tuning values and the two level definitions, including speed, distance, and hazard placement.
 - `js/entities.js` defines the player, obstacles, and scrolling train cars, keeping simulation data separate from drawing.
+- The `Player` entity also owns smoothed horizontal movement, grounded/jump/fall/landing states, and a reusable collision box; the renderer draws its animated cartoon runner directly on Canvas.
 - `js/environment.js` paints the layered scrolling sky, hills, town, greenery, signals, and foreground railway track.
 - `js/collision.js` contains the small set of hitbox and landing checks used by gameplay.
 - `js/renderer.js` composes the environment, train, hazards, player, and state-specific interface on the canvas; it does not mutate game state.

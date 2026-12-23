@@ -136,45 +136,149 @@ export class Renderer {
     const ctx = this.ctx;
     const player = game.player;
     if (player.invulnerable > 0 && Math.floor(game.time * 14) % 2 === 0) return;
-    const run = player.grounded ? Math.sin(player.runTime * 15) : 0.7;
+    const animation = ["ready", "paused", "levelComplete", "won"].includes(game.state)
+      ? "idle"
+      : player.animation;
     const x = player.x;
     const y = player.y;
+    const phase = player.runTime * 13;
+    const poseTime = animation === "idle" ? game.animationTime : player.runTime;
+    const stride = animation === "running" ? Math.sin(phase) : 0;
+    const armSwing = animation === "running" ? Math.sin(phase + Math.PI) : 0;
+    const crouch = animation === "landing" ? 3 : 0;
+    const bob = animation === "running" ? Math.max(0, Math.sin(phase * 2)) * 1.5 : Math.sin(poseTime * 3) * 0.6;
+    const center = x + WORLD.playerWidth / 2;
+    const bodyY = y + 18 + bob + crouch;
 
-    ctx.fillStyle = "rgba(14, 22, 29, .22)";
+    ctx.fillStyle = "rgba(14, 22, 29, .2)";
     ctx.beginPath();
-    ctx.ellipse(x + 17, WORLD.groundY + 1, player.grounded ? 24 : 14, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(center, WORLD.groundY + 1, player.grounded ? 22 : 13, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = "#25343e";
-    ctx.lineWidth = 7;
+    let leftKneeX = center - 5 + stride * 7;
+    let rightKneeX = center + 5 - stride * 7;
+    let leftFootX = center - 7 + stride * 10;
+    let rightFootX = center + 7 - stride * 10;
+    let leftFootY = y + 53 - bob;
+    let rightFootY = y + 53 + bob;
+    let leftHandX = center - 14 - armSwing * 5;
+    let rightHandX = center + 14 + armSwing * 5;
+    let leftHandY = bodyY + 19 + armSwing * 3;
+    let rightHandY = bodyY + 19 - armSwing * 3;
+
+    if (animation === "jumping") {
+      leftKneeX = center - 8;
+      rightKneeX = center + 8;
+      leftFootX = center - 11;
+      rightFootX = center + 10;
+      leftFootY = y + 48;
+      rightFootY = y + 42;
+      leftHandX = center - 19;
+      rightHandX = center + 19;
+      leftHandY = bodyY + 5;
+      rightHandY = bodyY + 2;
+    } else if (animation === "falling") {
+      leftKneeX = center - 13;
+      rightKneeX = center + 13;
+      leftFootX = center - 18;
+      rightFootX = center + 18;
+      leftFootY = y + 49;
+      rightFootY = y + 47;
+      leftHandX = center - 21;
+      rightHandX = center + 21;
+      leftHandY = bodyY + 3;
+      rightHandY = bodyY + 3;
+    } else if (animation === "landing") {
+      leftKneeX = center - 9;
+      rightKneeX = center + 9;
+      leftFootX = center - 13;
+      rightFootX = center + 13;
+      leftFootY = y + 53;
+      rightFootY = y + 53;
+      leftHandY = bodyY + 16;
+      rightHandY = bodyY + 16;
+    }
+
+    this.drawPlayerLimb(ctx, center - 6, y + 37, leftKneeX, y + 44, "#344b59", 6);
+    this.drawPlayerLimb(ctx, leftKneeX, y + 44, leftFootX, leftFootY, "#344b59", 5);
+    this.drawPlayerShoe(ctx, leftFootX, leftFootY);
+    this.drawPlayerLimb(ctx, center + 6, y + 37, rightKneeX, y + 44, "#283d4c", 6);
+    this.drawPlayerLimb(ctx, rightKneeX, y + 44, rightFootX, rightFootY, "#283d4c", 5);
+    this.drawPlayerShoe(ctx, rightFootX, rightFootY);
+
+    this.drawPlayerLimb(ctx, center - 9, bodyY + 6, leftHandX, leftHandY, "#e78948", 6);
+    this.drawPlayerLimb(ctx, center + 9, bodyY + 6, rightHandX, rightHandY, "#e78948", 6);
+
+    ctx.fillStyle = "#d9773e";
+    ctx.beginPath();
+    ctx.roundRect(center - 12, bodyY - 1, 24, 23, 7);
+    ctx.fill();
+    ctx.fillStyle = "#f2a34f";
+    ctx.beginPath();
+    ctx.roundRect(center - 9, bodyY + 1, 18, 19, 5);
+    ctx.fill();
+    ctx.fillStyle = "#284653";
+    ctx.beginPath();
+    ctx.moveTo(center - 5, bodyY + 1);
+    ctx.lineTo(center, bodyY + 7);
+    ctx.lineTo(center + 5, bodyY + 1);
+    ctx.lineTo(center + 3, bodyY + 13);
+    ctx.lineTo(center - 3, bodyY + 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#f5d992";
+    ctx.fillRect(center - 1, bodyY + 12, 2, 6);
+    ctx.fillStyle = "#d9773e";
+    ctx.fillRect(center - 8, bodyY + 16, 5, 4);
+    ctx.fillRect(center + 3, bodyY + 16, 5, 4);
+
+    ctx.fillStyle = "#edbd91";
+    ctx.beginPath();
+    ctx.arc(center, y + 11 + bob, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#45342e";
+    ctx.beginPath();
+    ctx.arc(center - 1, y + 8 + bob, 9, Math.PI, Math.PI * 2);
+    ctx.quadraticCurveTo(center + 9, y + 11 + bob, center + 7, y + 13 + bob);
+    ctx.lineTo(center + 5, y + 11 + bob);
+    ctx.lineTo(center + 2, y + 14 + bob);
+    ctx.lineTo(center - 1, y + 11 + bob);
+    ctx.lineTo(center - 5, y + 14 + bob);
+    ctx.lineTo(center - 8, y + 11 + bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#293943";
+    ctx.beginPath();
+    ctx.arc(center + 3, y + 12 + bob, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#a85d4d";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(center + 3, y + 15 + bob, 2, 0.2, 1.5);
+    ctx.stroke();
+  }
+
+  drawPlayerLimb(ctx, startX, startY, endX, endY, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(x + 12, y + 37);
-    ctx.lineTo(x + 10 + run * 7, y + 50);
-    ctx.moveTo(x + 24, y + 37);
-    ctx.lineTo(x + 27 - run * 7, y + 50);
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
     ctx.stroke();
+    ctx.fillStyle = "#edbd91";
+    ctx.beginPath();
+    ctx.arc(endX, endY, width * 0.48, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-    ctx.fillStyle = COLORS.orange;
+  drawPlayerShoe(ctx, x, y) {
+    ctx.fillStyle = "#263a46";
     ctx.beginPath();
-    ctx.roundRect(x + 4, y + 17, 27, 25, 7);
+    ctx.ellipse(x + 3, y, 7, 4, -0.12, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#283a45";
-    ctx.beginPath();
-    ctx.arc(x + 19, y + 12, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f1d7ad";
-    ctx.beginPath();
-    ctx.arc(x + 22, y + 13, 7, -1.3, 1.3);
-    ctx.fill();
-    ctx.fillStyle = "#25323a";
-    ctx.beginPath();
-    ctx.arc(x + 24, y + 12, 1.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COLORS.red;
-    ctx.fillRect(x + 3, y + 19, 27, 6);
-    ctx.fillStyle = "#f5efe0";
-    ctx.fillRect(x + 7, y + 28, 4, 4);
+    ctx.fillStyle = "#f2a34f";
+    ctx.fillRect(x - 1, y + 2, 9, 2);
   }
 
   drawHud(game) {
@@ -274,7 +378,7 @@ export class Renderer {
     ctx.fillText(prompt, centerX, 344);
     ctx.fillStyle = "rgba(245, 242, 233, .58)";
     ctx.font = "12px Consolas, monospace";
-    ctx.fillText("SPACE / ↑ / CLICK TO JUMP · DOUBLE JUMP AVAILABLE", centerX, 393);
+    ctx.fillText("← / → OR A / D MOVE · W / SPACE / ↑ JUMP · DOUBLE JUMP", centerX, 393);
     ctx.textAlign = "start";
   }
 }

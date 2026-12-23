@@ -10,12 +10,17 @@ if (!context) throw new Error("This browser does not support the Canvas 2D conte
 const renderer = new Renderer(canvas, context);
 const train = new Train();
 const player = new Player();
+const movementKeys = new Set();
+const leftKeys = new Set(["ArrowLeft", "KeyA"]);
+const rightKeys = new Set(["ArrowRight", "KeyD"]);
+const jumpKeys = new Set(["Space", "ArrowUp", "KeyW"]);
 
 const game = {
   state: "ready",
   levelIndex: 0,
   cameraX: 0,
   time: 0,
+  animationTime: 0,
   progress: 0,
   reason: "",
   level: LEVELS[0],
@@ -25,6 +30,8 @@ const game = {
 };
 
 function loadLevel(index, state = "playing") {
+  movementKeys.clear();
+  player.setMoveDirection(0);
   game.levelIndex = index;
   game.level = LEVELS[index];
   game.cameraX = 0;
@@ -57,15 +64,32 @@ function jump() {
   if (game.state === "playing") player.jump();
 }
 
+function updateMovementDirection() {
+  const movingLeft = [...movementKeys].some((code) => leftKeys.has(code));
+  const movingRight = [...movementKeys].some((code) => rightKeys.has(code));
+  player.setMoveDirection(Number(movingRight) - Number(movingLeft));
+}
+
 function togglePause() {
-  if (game.state === "playing") game.state = "paused";
-  else if (game.state === "paused") game.state = "playing";
+  if (game.state === "playing") {
+    game.state = "paused";
+    movementKeys.clear();
+    player.setMoveDirection(0);
+  } else if (game.state === "paused") {
+    game.state = "playing";
+  }
 }
 
 function handleKeyDown(event) {
-  if (["Space", "ArrowUp"].includes(event.code)) {
-    event.preventDefault();
+  if (jumpKeys.has(event.code)) {
+    if (event.code === "Space" || event.code === "ArrowUp") event.preventDefault();
     if (!event.repeat) jump();
+    return;
+  }
+  if (leftKeys.has(event.code) || rightKeys.has(event.code)) {
+    if (event.code === "ArrowLeft" || event.code === "ArrowRight") event.preventDefault();
+    movementKeys.add(event.code);
+    updateMovementDirection();
     return;
   }
   if (event.code === "Enter") {
@@ -80,6 +104,14 @@ function handleKeyDown(event) {
 }
 
 window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keyup", (event) => {
+  movementKeys.delete(event.code);
+  updateMovementDirection();
+});
+window.addEventListener("blur", () => {
+  movementKeys.clear();
+  player.setMoveDirection(0);
+});
 canvas.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   jump();
@@ -90,7 +122,9 @@ function update(dt) {
   game.time += dt;
   game.cameraX += game.level.speed * dt;
   game.progress = Math.min(1, game.cameraX / game.level.distance);
-  player.update(dt);
+  updateMovementDirection();
+  const hasGround = !isOverGap(player, game.cameraX, game.hazards);
+  player.update(dt, hasGround);
 
   const bounds = player.getBounds();
   for (const hazard of game.hazards) {
@@ -112,7 +146,7 @@ function update(dt) {
     }
   }
 
-  if (isOverGap(player, game.cameraX, game.hazards) && player.grounded) {
+  if (!player.grounded && player.y > WORLD.groundY + 48) {
     game.reason = "gap";
     game.state = "gameOver";
     return;
@@ -128,6 +162,7 @@ let accumulator = 0;
 let lastFrame = 0;
 
 function frame(timestamp) {
+  game.animationTime = timestamp / 1000;
   const elapsed = lastFrame === 0 ? 0 : Math.min((timestamp - lastFrame) / 1000, 0.1);
   lastFrame = timestamp;
   accumulator += elapsed;
