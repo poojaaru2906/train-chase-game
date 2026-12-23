@@ -1,0 +1,154 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #101923;
+  color: #f5f2e9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(52, 80, 95, 0.28), transparent 58%),
+    #101923;
+}
+
+.game-shell {
+  width: min(1120px, 100%);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto 15px;
+  max-width: 1000px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+}
+
+.brand b {
+  color: #f4a44b;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(244, 164, 75, 0.65);
+  border-radius: 9px;
+  color: #f4a44b;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: -0.08em;
+}
+
+.topbar-note {
+  margin: 0;
+  color: #85919a;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.game-frame {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid rgba(206, 221, 224, 0.17);
+  border-radius: 15px;
+  background: #172531;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), 0 2px 0 rgba(255, 255, 255, 0.035) inset;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  touch-action: manipulation;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 46px);
+  padding: 16px 8px 0;
+  color: #84919b;
+  font-size: 11px;
+}
+
+.controls > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+kbd {
+  min-width: 22px;
+  padding: 4px 6px;
+  border: 1px solid rgba(222, 230, 229, 0.19);
+  border-radius: 5px;
+  color: #d3d9d4;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  text-align: center;
+}
+
+.touch-hint {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .topbar {
+    margin-bottom: 10px;
+  }
+
+  .topbar-note {
+    font-size: 9px;
+  }
+
+  .game-frame {
+    border-radius: 10px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding-top: 12px;
+  }
+
+  .touch-hint {
+    display: inline-flex !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}

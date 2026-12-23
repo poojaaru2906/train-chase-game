@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101923">
+    <meta name="description" content="Race across train rooftops, leap over hazards, and escape the chase in this two-level arcade runner.">
+    <title>Train Chase</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Train Chase home">
+          <span class="brand-mark" aria-hidden="true">TC</span>
+          <span>TRAIN <b>CHASE</b></span>
+        </a>
+        <p class="topbar-note">A rooftop run against the clock</p>
+      </header>
+
+      <section class="game-frame" aria-label="Train Chase game">
+        <canvas id="game" aria-label="Train Chase game. Use Space or Up to jump.">
+          Your browser does not support HTML Canvas.
+        </canvas>
+      </section>
+
+      <footer class="controls">
+        <span><kbd>SPACE</kbd> / <kbd>↑</kbd> <span>Jump</span></span>
+        <span><kbd>P</kbd> <span>Pause</span></span>
+        <span><kbd>R</kbd> <span>Restart</span></span>
+        <span class="touch-hint">Tap the game to jump</span>
+      </footer>
+    </main>
+    <script type="module" src="js/game.js"></script>
+  </body>
+</html>
